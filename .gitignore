@@ -5,3 +5,8 @@ __pycache__/
 *.pyc
 desktop/node_modules/
 desktop/dist/
+android/build/
+dist/
+*.apk
+*.idsig
+*.keystore

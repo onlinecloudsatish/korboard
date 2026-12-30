@@ -47,6 +47,15 @@ korboard desktop --dir .korboard
 - **macOS (`arm64` / `x86_64`) & Electron Desktop (`.app`, `.dmg`, `.exe`, `AppImage`)**:
   See [`desktop/`](desktop/) (`npm install && npm run build:mac` / `build:win` / `build:linux`) and [`.github/workflows/release.yml`](.github/workflows/release.yml) for automated multi-OS CI release builds.
 
+### Android Mobile App (`korboard.apk` — 37 KB, Offline Loopback Engine)
+- **Download signed APK**: Download `korboard.apk` (`37,485` bytes, package `dev.korus.korboard`, minSdk `24` / Android 7.0+, targetSdk `35`, APK Signature Scheme v2/v3 verified) from the [v0.2.0 GitHub Release](https://github.com/onlinecloudsatish/korboard/releases/tag/v0.2.0) and install directly on your phone.
+- **On-device architecture**: Runs an embedded zero-dependency Java `KorBoardEngine` HTTP/SSE server bound exclusively to `127.0.0.1` inside Android `WebView` (`network_security_config` blocks general cleartext traffic), persisting every action to an fsynced SHA-256 hash-chained `korboard.wal` inside app-private storage.
+- **Build from source**:
+  ```bash
+  ./android/build-apk.sh
+  # Outputs signed dist/korboard.apk
+  ```
+
 ### Run Multi-Agent Korus `.kor` Governance App
 ```bash
 korus check app/korboard.kor
