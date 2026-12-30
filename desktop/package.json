@@ -1,0 +1,24 @@
+{
+  "name": "korboard-desktop",
+  "version": "0.2.0",
+  "description": "KorBoard Desktop (Electron wrapper around ultra-light pure-Rust KorBoard engine)",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build:mac": "electron-builder --mac",
+    "build:win": "electron-builder --win",
+    "build:linux": "electron-builder --linux"
+  },
+  "build": {
+    "appId": "dev.korus.korboard",
+    "productName": "KorBoard",
+    "files": ["main.js", "bin/**"],
+    "mac": { "target": ["dmg", "zip"] },
+    "win": { "target": ["nsis", "portable"] },
+    "linux": { "target": ["AppImage", "tar.gz"] }
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.1.8"
+  }
+}
