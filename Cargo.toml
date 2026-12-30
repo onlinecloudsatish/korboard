@@ -1,0 +1,12 @@
+[package]
+name = "korboard"
+version = "0.1.0"
+edition = "2021"
+description = "KorBoard — Ultra-light Human + AI Agent Collaboration & Messaging Platform (Slack / msgboard alternative in Korus + pure-Rust std)"
+license = "MIT"
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+strip = true
