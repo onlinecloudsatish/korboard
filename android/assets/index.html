@@ -1,127 +1,932 @@
-<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><title>KorBoard — Human + AI Agent Hub</title><style>
-:root{--bg:#090d16;--rail:#06090f;--side:#0f1624;--panel:#131c2e;--brd:#1e293b;--fg:#e2e8f0;--mut:#94a3b8;--acc:#38bdf8;--acc2:#6366f1;--ok:#34d399;--warn:#f59e0b;--err:#f87171}
-body.light{--bg:#f8fafc;--rail:#e2e8f0;--side:#f1f5f9;--panel:#ffffff;--brd:#cbd5e1;--fg:#0f172a;--mut:#475569;--acc:#0284c7;--acc2:#4f46e5}
-*{box-sizing:border-box}body{margin:0;height:100vh;height:100dvh;display:flex;font-family:Inter,system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--fg);overflow:hidden}
-.rail{width:54px;background:var(--rail);border-right:1px solid var(--brd);display:flex;flex-direction:column;align-items:center;padding:8px 0;gap:8px;flex-shrink:0}
-.rail-btn{width:36px;height:36px;border-radius:10px;border:1px solid var(--brd);background:var(--panel);color:var(--fg);display:flex;align-items:center;justify-content:center;cursor:pointer;font-weight:700;font-size:12px}
-.rail-btn.active,.rail-btn:hover{border-color:var(--acc);background:rgba(56,189,248,0.16);color:var(--acc)}
-aside{width:240px;background:var(--side);border-right:1px solid var(--brd);display:flex;flex-direction:column;flex-shrink:0}
-.ws-head{padding:11px 12px;border-bottom:1px solid var(--brd);display:flex;justify-content:space-between;align-items:center}
-.ws-head b{font-size:15px}.pill{font-size:10px;padding:2px 7px;border-radius:99px;border:1px solid var(--brd);background:var(--panel);color:var(--ok);font-weight:700}
-.nav{padding:8px;overflow-y:auto;flex:1;display:flex;flex-direction:column;gap:2px}
-.sec{font-size:10px;font-weight:700;letter-spacing:0.6px;text-transform:uppercase;color:var(--mut);margin:10px 6px 4px}
-.ch-row{padding:7px 9px;border-radius:7px;cursor:pointer;font-size:13px;display:flex;justify-content:space-between;align-items:center}
-.ch-row:hover,.ch-row.active{background:rgba(56,189,248,0.14);color:var(--acc)}
-.dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:6px}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KorBoard — Human + AI Agent Workspace</title>
+<style>
+:root{
+  --bg:#0b0e14;
+  --rail:#07090e;
+  --side:#111622;
+  --side-hover:#182032;
+  --panel:#141a27;
+  --card:#182030;
+  --card-hover:#1e283c;
+  --elev:#202a40;
+  --brd:#222c42;
+  --brd-hi:#334466;
+  --fg:#e6edf7;
+  --fg-dim:#b6c2d6;
+  --mut:#7d8da8;
+  --acc:#38bdf8;
+  --acc2:#818cf8;
+  --acc-glow:rgba(56,189,248,0.14);
+  --ok:#34d399;
+  --warn:#fbbf24;
+  --err:#f87171;
+  --shadow:0 8px 28px rgba(0,0,0,0.36);
+}
+body.light{
+  --bg:#ffffff;
+  --rail:#3f0e40;
+  --side:#f7f8fb;
+  --side-hover:#ebedf3;
+  --panel:#ffffff;
+  --card:#ffffff;
+  --card-hover:#f5f7fb;
+  --elev:#f0f3f9;
+  --brd:#e2e8f0;
+  --brd-hi:#cbd5e1;
+  --fg:#0f172a;
+  --fg-dim:#334155;
+  --mut:#64748b;
+  --acc:#0284c7;
+  --acc2:#4f46e5;
+  --acc-glow:rgba(2,132,199,0.10);
+  --shadow:0 8px 24px rgba(15,23,42,0.08);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;height:100%;height:100dvh;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--fg);overflow:hidden;-webkit-font-smoothing:antialiased}
+body{display:flex}
+::-webkit-scrollbar{width:7px;height:7px}
+::-webkit-scrollbar-thumb{background:var(--brd);border-radius:99px}
+::-webkit-scrollbar-thumb:hover{background:var(--brd-hi)}
+
+/* Left Workspace Rail */
+.rail{width:62px;background:var(--rail);border-right:1px solid var(--brd);display:flex;flex-direction:column;align-items:center;padding:12px 0;gap:8px;flex-shrink:0;z-index:30}
+.brand-mark{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#0ea5e9,#6366f1);color:#fff;font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center;letter-spacing:-0.5px;box-shadow:0 4px 14px rgba(56,189,248,0.28);margin-bottom:6px;user-select:none}
+.rail-btn{position:relative;width:40px;height:40px;border-radius:11px;border:1px solid transparent;background:transparent;color:#94a3b8;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all 0.14s ease}
+.rail-btn svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.rail-btn:hover{background:rgba(255,255,255,0.08);color:#fff}
+.rail-btn.active{background:var(--acc-glow);color:var(--acc);border-color:rgba(56,189,248,0.35)}
+body.light .rail .rail-btn{color:#d8bfd8}
+body.light .rail .rail-btn:hover{background:rgba(255,255,255,0.14);color:#fff}
+body.light .rail .rail-btn.active{background:rgba(255,255,255,0.22);color:#fff;border-color:rgba(255,255,255,0.35)}
+.badge-dot{position:absolute;top:5px;right:5px;min-width:15px;height:15px;padding:0 4px;border-radius:99px;background:var(--err);color:#fff;font-size:9px;font-weight:800;display:none;align-items:center;justify-content:center}
+.badge-dot.show{display:flex}
+
+/* Sidebar */
+aside{width:264px;background:var(--side);border-right:1px solid var(--brd);display:flex;flex-direction:column;flex-shrink:0;z-index:40}
+.ws-head{padding:14px 14px 12px;border-bottom:1px solid var(--brd);display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ws-title{display:flex;flex-direction:column;gap:2px}
+.ws-title b{font-size:15px;font-weight:750;letter-spacing:-0.3px}
+.ws-sub{font-size:11px;color:var(--mut);display:flex;align-items:center;gap:5px}
+.live-dot{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px var(--ok)}
+.quick-btn{width:100%;margin:10px 0 4px;padding:7px 10px;border-radius:8px;border:1px solid var(--brd);background:var(--panel);color:var(--mut);display:flex;justify-content:space-between;align-items:center;font-size:12px;cursor:pointer}
+.quick-btn:hover{border-color:var(--brd-hi);color:var(--fg)}
+.kbd{font-size:10px;padding:1px 5px;border-radius:5px;background:var(--elev);border:1px solid var(--brd);color:var(--mut);font-family:ui-monospace,monospace}
+.nav{padding:4px 10px 12px;overflow-y:auto;flex:1;display:flex;flex-direction:column;gap:2px}
+.sec{font-size:11px;font-weight:700;letter-spacing:0.4px;text-transform:uppercase;color:var(--mut);margin:12px 6px 4px;display:flex;justify-content:space-between;align-items:center}
+.ch-row{padding:6px 10px;border-radius:8px;cursor:pointer;font-size:13.5px;color:var(--fg-dim);display:flex;justify-content:space-between;align-items:center;gap:6px;transition:background 0.12s}
+.ch-row:hover{background:var(--side-hover);color:var(--fg)}
+.ch-row.active{background:linear-gradient(90deg,var(--acc-glow),rgba(99,102,241,0.12));color:var(--acc);font-weight:650}
+.ch-prefix{color:var(--mut);font-weight:700;margin-right:4px}
+.ch-row.active .ch-prefix{color:var(--acc)}
+.star-btn{opacity:0.4;font-size:12px;padding:0 3px}
+.ch-row:hover .star-btn,.star-btn.on{opacity:1;color:var(--warn)}
+.inline-add{display:flex;gap:4px;padding:4px 2px;margin-top:2px}
+.inline-add input,.inline-add select{padding:5px 8px;font-size:12px}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:7px;flex-shrink:0}
 .dot.online{background:var(--ok)}.dot.thinking{background:var(--acc2)}.dot.busy{background:var(--err)}.dot.away{background:var(--warn)}
-main{flex:1;display:flex;flex-direction:column;min-width:0}
-header{padding:9px 12px;border-bottom:1px solid var(--brd);background:var(--side);display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
-.row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-input,select,textarea,button{background:var(--panel);color:var(--fg);border:1px solid var(--brd);border-radius:7px;padding:7px 9px;font-size:12px}
-button{cursor:pointer;font-weight:600}button.primary{background:linear-gradient(135deg,#0284c7,#4f46e5);border:none;color:#fff}
+
+/* Main Workspace */
+main{flex:1;display:flex;flex-direction:column;min-width:0;background:var(--bg)}
+header{min-height:54px;padding:8px 16px;border-bottom:1px solid var(--brd);background:var(--panel);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.hdr-left{display:flex;align-items:center;gap:10px;min-width:0}
+.hdr-title{font-size:16px;font-weight:750;letter-spacing:-0.3px;white-space:nowrap}
+.hdr-topic{font-size:12px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:260px}
+.hdr-right{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.search-wrap{position:relative;display:flex;align-items:center}
+.search-wrap input{padding-left:28px;width:170px;background:var(--side);border-radius:8px;transition:width 0.16s}
+.search-wrap input:focus{width:220px;outline:none;border-color:var(--acc)}
+.search-ic{position:absolute;left:8px;width:14px;height:14px;stroke:var(--mut);fill:none;stroke-width:2;pointer-events:none}
+
+input,select,textarea,button{background:var(--card);color:var(--fg);border:1px solid var(--brd);border-radius:8px;padding:6px 10px;font-size:12.5px;font-family:inherit}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--acc)}
+button{cursor:pointer;font-weight:600;display:inline-flex;align-items:center;gap:5px;transition:all 0.13s}
+button:hover{border-color:var(--brd-hi);background:var(--card-hover)}
+button.primary{background:linear-gradient(135deg,#0284c7,#4f46e5);border:none;color:#fff;box-shadow:0 2px 10px rgba(2,132,199,0.28)}
+button.primary:hover{filter:brightness(1.08)}
+button.ghost{background:transparent;border-color:transparent;color:var(--mut)}
+button.ghost:hover{background:var(--elev);color:var(--fg)}
+button.active-pill{background:var(--acc-glow);border-color:var(--acc);color:var(--acc)}
+.pill{font-size:10.5px;padding:2px 8px;border-radius:99px;border:1px solid var(--brd);background:var(--elev);color:var(--fg-dim);font-weight:700;display:inline-flex;align-items:center;gap:4px}
+.pill.ok{color:var(--ok);border-color:rgba(52,211,153,0.35);background:rgba(52,211,153,0.10)}
+.pill.warn{color:var(--warn);border-color:rgba(251,191,36,0.35);background:rgba(251,191,36,0.10)}
+.pill.err{color:var(--err);border-color:rgba(248,113,113,0.40);background:rgba(248,113,113,0.12)}
+.pill.ai{color:var(--acc2);border-color:rgba(129,140,248,0.40);background:rgba(129,140,248,0.12)}
+
+/* Center Feed + Slack Message Rows */
 .body-wrap{flex:1;display:flex;min-height:0;position:relative}
 .center{flex:1;display:flex;flex-direction:column;min-width:0}
-.feed{flex:1;padding:12px;overflow-y:auto;display:flex;flex-direction:column;gap:8px}
-.msg{background:var(--panel);border:1px solid var(--brd);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
-.msg.pinned{border-left:3px solid var(--warn)}
-.msg-top{display:flex;justify-content:space-between;align-items:center;font-size:12px;gap:4px;flex-wrap:wrap}
-.avatar{width:24px;height:24px;border-radius:6px;background:linear-gradient(135deg,#0ea5e9,#6366f1);color:#fff;font-weight:700;font-size:11px;display:inline-flex;align-items:center;justify-content:center;margin-right:6px}
-.msg-actions{display:flex;gap:4px;flex-wrap:wrap}.msg-actions button{padding:3px 7px;font-size:11px}
-.msg-body{font-size:13.5px;line-height:1.45;white-space:pre-wrap;word-break:break-word}
-.codeblock{background:#020617;color:#e2e8f0;padding:8px 10px;border-radius:6px;font-family:ui-monospace,Menlo,monospace;font-size:12px;margin-top:4px;border:1px solid var(--brd)}
-.reacts{display:flex;gap:5px;flex-wrap:wrap}.rchip{font-size:11px;padding:2px 7px;border-radius:99px;background:rgba(56,189,248,0.1);border:1px solid var(--brd);cursor:pointer}
-.compose{padding:9px 12px;border-top:1px solid var(--brd);background:var(--side);display:flex;flex-direction:column;gap:6px}
-.drawer{width:330px;border-left:1px solid var(--brd);background:var(--side);display:none;flex-direction:column}
-.drawer.open{display:flex}.drawer-head{padding:10px 12px;border-bottom:1px solid var(--brd);display:flex;justify-content:space-between;align-items:center}
-.kanban{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;flex:1;overflow-y:auto}
-.kcol{background:var(--side);border:1px solid var(--brd);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px}
-.poll-bar{height:8px;border-radius:99px;background:rgba(56,189,248,0.2);overflow:hidden;margin:4px 0}.poll-fill{height:100%;background:var(--acc)}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,0.55);display:none;align-items:center;justify-content:center;z-index:50}.modal.open{display:flex}
-.mbox{width:92%;max-width:440px;background:var(--panel);border:1px solid var(--brd);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px}
-#btn-menu{display:none}
+.feed{flex:1;padding:12px 18px 18px;overflow-y:auto;display:flex;flex-direction:column;gap:2px}
+.hero-banner{background:linear-gradient(135deg,rgba(56,189,248,0.08),rgba(99,102,241,0.09));border:1px solid var(--brd);border-radius:14px;padding:16px 18px;margin-bottom:12px;display:flex;flex-direction:column;gap:6px}
+.hero-banner h2{margin:0;font-size:18px;letter-spacing:-0.3px}
+.hero-banner p{margin:0;font-size:13px;color:var(--mut)}
+.hero-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+
+.msg-row{position:relative;display:flex;gap:11px;padding:8px 12px;border-radius:10px;transition:background 0.1s;border:1px solid transparent}
+.msg-row:hover{background:var(--side)}
+.msg-row.grouped{padding-top:3px;padding-bottom:3px}
+.msg-row.pinned{background:rgba(251,191,36,0.06);border-left:3px solid var(--warn);border-radius:4px 10px 10px 4px}
+.msg-row.flagged{background:rgba(248,113,113,0.06);border-left:3px solid var(--err)}
+.av-col{width:36px;flex-shrink:0;display:flex;justify-content:center}
+.avatar{width:36px;height:36px;border-radius:10px;color:#fff;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 2px 8px rgba(0,0,0,0.22)}
+.av-human{background:linear-gradient(135deg,#0284c7,#2563eb)}
+.av-agent{background:linear-gradient(135deg,#7c3aed,#db2777)}
+.av-alt{background:linear-gradient(135deg,#059669,#0d9488)}
+.msg-gutter-id{font-size:10px;color:var(--mut);opacity:0;padding-top:3px;font-family:ui-monospace,monospace}
+.msg-row:hover .msg-gutter-id{opacity:0.8}
+.msg-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.msg-meta{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.msg-sender{font-weight:750;font-size:13.5px;color:var(--fg)}
+.msg-id{font-size:11px;color:var(--mut);font-family:ui-monospace,monospace}
+.msg-body{font-size:14px;line-height:1.5;color:var(--fg-dim);white-space:pre-wrap;word-break:break-word}
+.mention-chip{background:rgba(56,189,248,0.16);color:var(--acc);padding:1px 5px;border-radius:5px;font-weight:650}
+.inline-code{background:var(--elev);border:1px solid var(--brd);padding:1px 5px;border-radius:5px;font-family:ui-monospace,Menlo,monospace;font-size:12.5px}
+.codeblock{background:#060911;color:#e2e8f0;padding:10px 12px;border-radius:9px;font-family:ui-monospace,Menlo,monospace;font-size:12.5px;margin:4px 0;border:1px solid var(--brd);overflow-x:auto;white-space:pre}
+body.light .codeblock{background:#0f172a;color:#f8fafc}
+
+/* Floating Slack-style Action Toolbar */
+.hover-bar{position:absolute;top:-12px;right:10px;background:var(--panel);border:1px solid var(--brd);border-radius:9px;padding:3px;display:none;gap:2px;box-shadow:var(--shadow);z-index:10}
+.msg-row:hover .hover-bar{display:flex}
+.hover-bar button{padding:4px 7px;font-size:11.5px;border:none;background:transparent;border-radius:6px;color:var(--fg-dim)}
+.hover-bar button:hover{background:var(--elev);color:var(--fg)}
+.reacts{display:flex;gap:5px;flex-wrap:wrap;margin-top:3px}
+.rchip{font-size:11.5px;padding:2px 8px;border-radius:99px;background:var(--elev);border:1px solid var(--brd);cursor:pointer;display:inline-flex;align-items:center;gap:4px;color:var(--fg-dim)}
+.rchip:hover{border-color:var(--acc);background:var(--acc-glow);color:var(--fg)}
+.thread-pill{display:inline-flex;align-items:center;gap:5px;margin-top:3px;font-size:12px;font-weight:650;color:var(--acc);cursor:pointer;padding:3px 8px;border-radius:7px;width:fit-content}
+.thread-pill:hover{background:var(--acc-glow)}
+.inline-edit-box{display:flex;gap:6px;margin-top:4px;align-items:center}
+.inline-edit-box input{flex:1}
+
+/* Slack Rounded Composer */
+.compose-zone{padding:8px 16px 14px;background:var(--bg);position:relative}
+.composer-box{background:var(--panel);border:1px solid var(--brd);border-radius:13px;padding:8px 10px;display:flex;flex-direction:column;gap:6px;box-shadow:0 4px 18px rgba(0,0,0,0.16);transition:border-color 0.14s}
+.composer-box:focus-within{border-color:var(--acc)}
+.comp-top{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;padding-bottom:4px;border-bottom:1px solid var(--brd)}
+.comp-top-left{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.comp-top select{padding:3px 8px;font-size:11.5px;background:var(--elev);border-radius:6px}
+.comp-textarea{width:100%;border:none;background:transparent;color:var(--fg);font-size:14px;line-height:1.45;resize:none;padding:6px 2px;min-height:44px;max-height:140px}
+.comp-textarea:focus{outline:none}
+.comp-foot{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
+.fmt-tools{display:flex;gap:3px;align-items:center}
+.fmt-btn{padding:4px 8px;font-size:12px;border-radius:6px;border:none;background:transparent;color:var(--mut)}
+.fmt-btn:hover{background:var(--elev);color:var(--fg)}
+.slash-pop{position:absolute;bottom:100%;left:16px;right:16px;max-width:460px;background:var(--panel);border:1px solid var(--brd-hi);border-radius:11px;padding:6px;margin-bottom:6px;box-shadow:var(--shadow);display:none;flex-direction:column;gap:2px;z-index:35}
+.slash-pop.open{display:flex}
+.slash-item{padding:7px 10px;border-radius:7px;cursor:pointer;display:flex;justify-content:space-between;font-size:12.5px}
+.slash-item:hover{background:var(--acc-glow);color:var(--acc)}
+
+/* Split Right Drawer */
+.drawer{width:370px;border-left:1px solid var(--brd);background:var(--side);display:none;flex-direction:column;z-index:35}
+.drawer.open{display:flex}
+.drawer-head{padding:12px 14px;border-bottom:1px solid var(--brd);display:flex;justify-content:space-between;align-items:center;background:var(--panel)}
+.drawer-body{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+
+/* Cards, Kanban, Polls, Decisions */
+.kanban{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:4px 0}
+.kcol{background:var(--side);border:1px solid var(--brd);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px;min-height:240px}
+.kcol-head{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:750;letter-spacing:0.4px;color:var(--mut);padding:2px 4px 6px;border-bottom:1px solid var(--brd)}
+.card{background:var(--card);border:1px solid var(--brd);border-radius:11px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;transition:border-color 0.14s}
+.card:hover{border-color:var(--brd-hi)}
+.poll-opt{display:flex;flex-direction:column;gap:4px;cursor:pointer;padding:6px 8px;border-radius:8px;border:1px solid var(--brd);background:var(--side)}
+.poll-opt:hover{border-color:var(--acc)}
+.poll-bar{height:7px;border-radius:99px;background:rgba(56,189,248,0.14);overflow:hidden}
+.poll-fill{height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width 0.25s}
+
+/* Modals & Toasts */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,0.58);backdrop-filter:blur(4px);display:none;align-items:flex-start;justify-content:center;padding-top:9vh;z-index:60}
+.modal.open{display:flex}
+.mbox{width:92%;max-width:500px;background:var(--panel);border:1px solid var(--brd-hi);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px;box-shadow:var(--shadow)}
+.toast-wrap{position:fixed;bottom:20px;right:20px;display:flex;flex-direction:column;gap:6px;z-index:70;pointer-events:none}
+.toast{background:var(--elev);color:var(--fg);border:1px solid var(--brd-hi);padding:9px 14px;border-radius:10px;font-size:12.5px;font-weight:600;box-shadow:var(--shadow)}
+.mut-xs{font-size:11.5px;color:var(--mut)}
+.cv-area{width:100%;margin-bottom:6px}
+.cmdk-res{max-height:280px;overflow-y:auto;display:flex;flex-direction:column;gap:3px}
+
+/* Mobile Bottom Nav & Drawer Responsive */
+#btn-menu,.mob-nav,.scrim{display:none}
 @media(max-width:768px){
-  aside{position:fixed;left:-260px;top:0;bottom:0;z-index:40;transition:left 0.2s}
-  aside.open{left:54px}
+  .rail{display:none}
+  aside{position:fixed;left:-280px;top:0;bottom:0;transition:left 0.2s ease;box-shadow:var(--shadow)}
+  aside.open{left:0}
+  .scrim.open{display:block;position:fixed;inset:0;background:rgba(0,0,0,0.52);z-index:38}
   #btn-menu{display:inline-flex}
-  .drawer{position:fixed;inset:0 0 0 54px;width:auto;z-index:45}
+  header{padding:8px 10px}
+  .hdr-topic,.search-wrap{display:none}
+  .feed{padding:10px 10px 14px}
+  .msg-row{padding:7px 8px}
+  .hover-bar{position:static;display:flex;background:transparent;border:none;box-shadow:none;padding:2px 0 0;margin-top:2px;flex-wrap:wrap}
+  .compose-zone{padding:6px 10px 8px}
+  .drawer{position:fixed;inset:0;width:100%;z-index:48}
   .kanban{grid-template-columns:1fr}
-  #slash-hint{display:none}
+  .mob-nav{display:flex;background:var(--panel);border-top:1px solid var(--brd);padding:4px 4px calc(4px + env(safe-area-inset-bottom));justify-content:space-around;flex-shrink:0;z-index:32}
+  .mob-tab{flex:1;border:none;background:transparent;color:var(--mut);flex-direction:column;gap:2px;padding:6px 2px;font-size:10px;border-radius:8px;justify-content:center}
+  .mob-tab svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.9}
+  .mob-tab.active{color:var(--acc);background:var(--acc-glow)}
+  .toast-wrap{bottom:72px;right:12px;left:12px}
 }
-</style></head><body>
-<div class="rail">
-<div class="rail-btn active" id="rb-chat" title="Channels & DMs">KB</div>
-<div class="rail-btn" id="rb-tasks" title="Kanban Tasks">TK</div>
-<div class="rail-btn" id="rb-decs" title="PQC Decisions">PQ</div>
-<div class="rail-btn" id="rb-polls" title="Polls">PL</div>
-<div class="rail-btn" id="rb-files" title="Files">FL</div>
-<div class="rail-btn" id="rb-auto" title="Automations">WF</div>
-<div class="rail-btn" id="rb-notif" title="Notifications">NT</div>
-<div style="flex:1"></div>
-<div class="rail-btn" id="btn-cmdk" title="Quick Switcher">K</div>
-<div class="rail-btn" id="btn-theme" title="Dark/Light">Th</div></div>
-<aside id="sidebar"><div class="ws-head"><b>KorBoard</b><span class="pill" id="sse-pill">LIVE SSE</span></div>
-<div class="nav"><div class="sec">Channels</div><div id="ch-list"></div>
-<div class="row" style="padding:4px"><input id="new-ch" placeholder="channel" style="flex:1;min-width:70px"/><select id="new-priv"><option value="0">Pub</option><option value="1">Priv</option></select><button type="button" id="btn-new-ch">+</button></div>
-<div class="sec">Direct Messages</div><div id="dm-list"></div>
-<div class="row" style="padding:4px"><input id="dm-to" placeholder="@user/agent" style="flex:1;min-width:80px"/><button type="button" id="btn-new-dm">DM</button></div>
-<div class="sec">Online Presence</div><div id="pres-list"></div></div></aside>
-<main><header><div class="row"><button type="button" id="btn-menu">Menu</button><b id="hdr-title">#general</b><span class="pill" id="hdr-topic">Workspace</span></div>
-<div class="row"><input id="search" placeholder="Search..." style="width:110px"/><button type="button" id="btn-search">Find</button>
-<button type="button" id="btn-pinned">Pinned</button><button type="button" id="btn-canvas">Canvas</button>
-<button type="button" id="btn-verify">Verify WAL</button></div></header>
-<div class="body-wrap"><div class="center"><div id="feed" class="feed"></div>
-<div id="compose-msg" class="compose"><div class="row">
-<select id="sender"><option value="human">human</option><option value="agent-1">@agent-1</option><option value="alice">alice</option><option value="bob">bob</option></select>
-<select id="my-status"><option value="online">online</option><option value="thinking">thinking</option><option value="busy">busy</option><option value="away">away</option></select>
-<span class="pill" id="slash-hint">Slash: /task title @who | /poll Q | A | B | /status busy</span></div>
-<div class="row"><input id="msg-body" placeholder="Message #general (secrets auto-scrubbed)" style="flex:1"/>
-<button type="button" id="btn-send" class="primary">Send</button></div></div>
-<div id="compose-task" class="compose" style="display:none"><div class="row"><input id="t-title" placeholder="Task title..." style="flex:1"/><input id="t-who" value="agent-1" style="width:90px"/><select id="t-prio"><option>MED</option><option>HIGH</option><option>CRITICAL</option><option>LOW</option></select><button type="button" id="btn-task-add" class="primary">Add Task</button></div></div>
-<div id="compose-dec" class="compose" style="display:none"><div class="row"><input id="d-title" placeholder="Decision proposal..." style="flex:1"/><input id="d-quorum" value="2" style="width:48px"/><input id="d-seed" value="korboard-pqc-seed" placeholder="PQC Seed" style="width:115px"/><button type="button" id="btn-dec-add" class="primary">Propose</button></div></div>
-<div id="compose-poll" class="compose" style="display:none"><div class="row"><input id="p-q" placeholder="Poll question?" style="flex:1"/><input id="p-opts" placeholder="A; B; C" style="flex:1"/><button type="button" id="btn-poll-add" class="primary">Launch Poll</button></div></div>
-<div id="compose-file" class="compose" style="display:none"><div class="row"><input id="f-name" placeholder="note.md" style="width:110px"/><input id="f-body" placeholder="File text..." style="flex:1"/><button type="button" id="btn-file-add" class="primary">Upload</button></div></div>
-<div id="compose-auto" class="compose" style="display:none"><div class="row"><input id="a-kw" placeholder="Keyword (e.g. urgent)" style="flex:1"/><input id="a-who" value="agent-1" style="width:95px"/><button type="button" id="btn-auto-add" class="primary">Add Rule</button></div></div>
+</style>
+</head>
+<body>
+<div class="rail" aria-label="Workspace navigation">
+  <div class="brand-mark" title="KorBoard Workspace">KB</div>
+  <button type="button" class="rail-btn active" id="rb-chat" title="Channels &amp; DMs">
+    <svg viewBox="0 0 24 24"><path d="M 21 15 a 2 2 0 0 1 -2 2 H 7 l -4 4 V 5 a 2 2 0 0 1 2 -2 h 14 a 2 2 0 0 1 2 2 z"/></svg>
+  </button>
+  <button type="button" class="rail-btn" id="rb-tasks" title="Kanban Tasks">
+    <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M 9 4 v 16 M 15 4 v 16"/></svg>
+  </button>
+  <button type="button" class="rail-btn" id="rb-decs" title="PQC Quorum Decisions">
+    <svg viewBox="0 0 24 24"><path d="M 12 2 l 8 4 v 6 c 0 5 -3.5 9 -8 10 c -4.5 -1 -8 -5 -8 -10 V 6 z"/><path d="M 9 12 l 2 2 l 4 -4"/></svg>
+  </button>
+  <button type="button" class="rail-btn" id="rb-polls" title="Live Polls">
+    <svg viewBox="0 0 24 24"><path d="M 4 20 V 10 M 12 20 V 4 M 20 20 v -6"/></svg>
+  </button>
+  <button type="button" class="rail-btn" id="rb-files" title="Shared Files">
+    <svg viewBox="0 0 24 24"><path d="M 14 2 H 6 a 2 2 0 0 0 -2 2 v 16 a 2 2 0 0 0 2 2 h 12 a 2 2 0 0 0 2 -2 V 8 z"/><path d="M 14 2 v 6 h 6"/></svg>
+  </button>
+  <button type="button" class="rail-btn" id="rb-auto" title="Automations">
+    <svg viewBox="0 0 24 24"><path d="M 13 2 L 3 14 h 9 l -1 8 l 10 -12 h -9 z"/></svg>
+  </button>
+  <button type="button" class="rail-btn" id="rb-notif" title="Notifications">
+    <svg viewBox="0 0 24 24"><path d="M 18 8 A 6 6 0 0 0 6 8 c 0 7 -3 9 -3 9 h 18 s -3 -2 -3 -9"/><path d="M 13.73 21 a 2 2 0 0 1 -3.46 0"/></svg>
+    <span class="badge-dot" id="notif-badge">0</span>
+  </button>
+  <div style="flex:1"></div>
+  <button type="button" class="rail-btn" id="btn-cmdk" title="Quick Switcher (Ctrl+K)">
+    <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M 21 21 l -4.35 -4.35"/></svg>
+  </button>
+  <button type="button" class="rail-btn" id="btn-theme" title="Toggle Dark / Light Theme">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M 12 2 v 2 M 12 20 v 2 M 4.93 4.93 l 1.41 1.41 M 17.66 17.66 l 1.41 1.41 M 2 12 h 2 M 20 12 h 2 M 4.93 19.07 l 1.41 -1.41 M 17.66 6.34 l 1.41 -1.41"/></svg>
+  </button>
 </div>
-<div id="drawer" class="drawer"><div class="drawer-head"><b id="drw-title">Thread</b><button type="button" id="btn-drw-close">x</button></div>
-<div id="drw-body" class="feed"></div>
-<div id="drw-thread-ctl" class="compose"><div class="row"><input id="th-msg" placeholder="Reply in thread..." style="flex:1"/><button type="button" id="btn-th-send" class="primary">Reply</button></div></div>
-<div id="drw-canvas-ctl" class="compose" style="display:none"><textarea id="cv-md" rows="6" style="width:100%"></textarea><button type="button" id="btn-cv-save" class="primary">Save Canvas</button></div></div></div></main>
-<div id="cmdk" class="modal"><div class="mbox"><b>Quick Switcher</b><input id="cmdk-in" placeholder="Type channel..."/><div id="cmdk-res"></div><button type="button" id="btn-cmdk-close">Close</button></div></div>
+
+<div class="scrim" id="scrim"></div>
+
+<aside id="sidebar">
+  <div class="ws-head">
+    <div class="ws-title">
+      <b>KorBoard HQ</b>
+      <span class="ws-sub"><span class="live-dot" id="sse-dot"></span><span id="sse-label">LIVE SSE</span></span>
+    </div>
+    <button type="button" class="ghost" id="btn-side-theme" title="Switch Theme" style="padding:5px">Theme</button>
+  </div>
+  <div class="nav">
+    <button type="button" class="quick-btn" id="btn-side-cmdk">
+      <span>Jump to channel...</span>
+      <span class="kbd">Ctrl+K</span>
+    </button>
+    <div class="sec"><span>Channels</span></div>
+    <div id="ch-list"></div>
+    <div class="inline-add">
+      <input id="new-ch" placeholder="new-channel" style="flex:1;min-width:75px"/>
+      <select id="new-priv" aria-label="Privacy"><option value="0">Pub</option><option value="1">Priv</option></select>
+      <button type="button" id="btn-new-ch" title="Create Channel">+</button>
+    </div>
+    <div class="sec"><span>Direct Messages</span></div>
+    <div id="dm-list"></div>
+    <div class="inline-add">
+      <input id="dm-to" placeholder="@agent or user" style="flex:1;min-width:85px"/>
+      <button type="button" id="btn-new-dm">DM</button>
+    </div>
+    <div class="sec"><span>Presence</span></div>
+    <div id="pres-list"></div>
+  </div>
+</aside>
+
+<main>
+  <header>
+    <div class="hdr-left">
+      <button type="button" id="btn-menu" aria-label="Channels Menu">☰</button>
+      <span class="hdr-title" id="hdr-title">#general</span>
+      <span class="hdr-topic" id="hdr-topic">Shared human + AI agent hub</span>
+    </div>
+    <div class="hdr-right">
+      <div class="search-wrap">
+        <svg class="search-ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M 21 21 l -4.35 -4.35"/></svg>
+        <input id="search" placeholder="Search messages..."/>
+      </div>
+      <button type="button" id="btn-pinned">Pinned</button>
+      <button type="button" id="btn-canvas">Canvas</button>
+      <button type="button" id="btn-verify" class="pill ok" style="cursor:pointer;padding:5px 10px">Verify WAL</button>
+    </div>
+  </header>
+
+  <div class="body-wrap">
+    <div class="center">
+      <div id="feed" class="feed"></div>
+
+      <div id="compose-msg" class="compose-zone">
+        <div id="slash-pop" class="slash-pop">
+          <div class="slash-item" data-cmd="/task Deploy staging @agent-1"><b>/task</b><span style="color:var(--mut)">Create Kanban card &amp; assign</span></div>
+          <div class="slash-item" data-cmd="/poll Ship v0.3 now? | Yes | Needs review"><b>/poll</b><span style="color:var(--mut)">Launch interactive channel poll</span></div>
+          <div class="slash-item" data-cmd="/status thinking"><b>/status</b><span style="color:var(--mut)">Update live presence state</span></div>
+          <div class="slash-item" data-cmd="```rust&#10;fn main() {}&#10;```"><b>```code```</b><span style="color:var(--mut)">Insert formatted code block</span></div>
+        </div>
+        <div class="composer-box">
+          <div class="comp-top">
+            <div class="comp-top-left">
+              <span class="mut-xs">Posting as</span>
+              <select id="sender">
+                <option value="human">human</option>
+                <option value="agent-1">@agent-1 (AI)</option>
+                <option value="alice">alice</option>
+                <option value="bob">bob</option>
+              </select>
+              <select id="my-status">
+                <option value="online">online</option>
+                <option value="thinking">thinking</option>
+                <option value="busy">busy</option>
+                <option value="away">away</option>
+              </select>
+            </div>
+            <span class="pill ok" style="font-size:10px">DLP + Prompt Guard Active</span>
+          </div>
+          <textarea id="msg-body" class="comp-textarea" rows="1" placeholder="Message #general (/ for commands)"></textarea>
+          <div class="comp-foot">
+            <div class="fmt-tools">
+              <button type="button" class="fmt-btn" id="fmt-bold" title="Bold"><b>B</b></button>
+              <button type="button" class="fmt-btn" id="fmt-code" title="Code block">&lt;/&gt;</button>
+              <button type="button" class="fmt-btn" id="fmt-mention" title="Mention @agent-1">@agent</button>
+              <button type="button" class="fmt-btn" id="fmt-slash" title="Slash Commands">/cmd</button>
+              <button type="button" class="fmt-btn" id="fmt-attach" title="Share file to channel">Attach</button>
+            </div>
+            <button type="button" id="btn-send" class="primary">Send</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="compose-task" class="compose-zone" style="display:none">
+        <div class="composer-box"><div style="display:flex;gap:8px;flex-wrap:wrap">
+          <input id="t-title" placeholder="New Kanban task title..." style="flex:1;min-width:160px"/>
+          <input id="t-who" value="agent-1" style="width:110px"/>
+          <select id="t-prio"><option>MED</option><option>HIGH</option><option>CRITICAL</option><option>LOW</option></select>
+          <button type="button" id="btn-task-add" class="primary">Create Task</button>
+        </div></div>
+      </div>
+
+      <div id="compose-dec" class="compose-zone" style="display:none">
+        <div class="composer-box"><div style="display:flex;gap:8px;flex-wrap:wrap">
+          <input id="d-title" placeholder="Propose governance / release decision..." style="flex:1;min-width:160px"/>
+          <input id="d-quorum" value="2" style="width:65px" title="Quorum"/>
+          <input id="d-seed" value="korboard-pqc-seed" placeholder="ML-DSA-65 Seed" style="width:145px"/>
+          <button type="button" id="btn-dec-add" class="primary">Propose</button>
+        </div></div>
+      </div>
+
+      <div id="compose-poll" class="compose-zone" style="display:none">
+        <div class="composer-box"><div style="display:flex;gap:8px;flex-wrap:wrap">
+          <input id="p-q" placeholder="Ask a poll question..." style="flex:1;min-width:150px"/>
+          <input id="p-opts" placeholder="Ship today; Wait for QA; Needs design" style="flex:1;min-width:150px"/>
+          <button type="button" id="btn-poll-add" class="primary">Launch Poll</button>
+        </div></div>
+      </div>
+
+      <div id="compose-file" class="compose-zone" style="display:none">
+        <div class="composer-box"><div style="display:flex;gap:8px;flex-wrap:wrap">
+          <input id="f-name" placeholder="spec.md" style="width:140px"/>
+          <input id="f-body" placeholder="Paste file text or snippet..." style="flex:1;min-width:160px"/>
+          <button type="button" id="btn-file-add" class="primary">Upload File</button>
+        </div></div>
+      </div>
+
+      <div id="compose-auto" class="compose-zone" style="display:none">
+        <div class="composer-box"><div style="display:flex;gap:8px;flex-wrap:wrap">
+          <input id="a-kw" placeholder="Trigger keyword (e.g. urgent, incident)" style="flex:1;min-width:160px"/>
+          <input id="a-who" value="agent-1" style="width:120px"/>
+          <button type="button" id="btn-auto-add" class="primary">Add Workflow Rule</button>
+        </div></div>
+      </div>
+    </div>
+
+    <div id="drawer" class="drawer">
+      <div class="drawer-head">
+        <b id="drw-title">Thread</b>
+        <button type="button" class="ghost" id="btn-drw-close">Close</button>
+      </div>
+      <div id="drw-body" class="drawer-body"></div>
+      <div id="drw-thread-ctl" class="compose-zone" style="padding:10px">
+        <div class="composer-box" style="flex-direction:row;align-items:center">
+          <input id="th-msg" placeholder="Reply in thread..." style="flex:1;border:none;background:transparent"/>
+          <button type="button" id="btn-th-send" class="primary">Reply</button>
+        </div>
+      </div>
+      <div id="drw-canvas-ctl" class="compose-zone" style="display:none;padding:10px">
+        <textarea id="cv-md" rows="7" class="cv-area" placeholder="Canvas notes..."></textarea>
+        <button type="button" id="btn-cv-save" class="primary" style="width:100%;justify-content:center">Save Channel Canvas</button>
+      </div>
+    </div>
+  </div>
+
+  <nav class="mob-nav" aria-label="Mobile navigation">
+    <button type="button" class="mob-tab active" id="mb-chat">
+      <svg viewBox="0 0 24 24"><path d="M 21 15 a 2 2 0 0 1 -2 2 H 7 l -4 4 V 5 a 2 2 0 0 1 2 -2 h 14 a 2 2 0 0 1 2 2 z"/></svg>
+      <span>Chat</span>
+    </button>
+    <button type="button" class="mob-tab" id="mb-tasks">
+      <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M 9 4 v 16 M 15 4 v 16"/></svg>
+      <span>Tasks</span>
+    </button>
+    <button type="button" class="mob-tab" id="mb-decs">
+      <svg viewBox="0 0 24 24"><path d="M 12 2 l 8 4 v 6 c 0 5 -3.5 9 -8 10 c -4.5 -1 -8 -5 -8 -10 V 6 z"/></svg>
+      <span>PQC</span>
+    </button>
+    <button type="button" class="mob-tab" id="mb-polls">
+      <svg viewBox="0 0 24 24"><path d="M 4 20 V 10 M 12 20 V 4 M 20 20 v -6"/></svg>
+      <span>Polls</span>
+    </button>
+    <button type="button" class="mob-tab" id="mb-more">
+      <svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>
+      <span>More</span>
+    </button>
+  </nav>
+</main>
+
+<div id="cmdk" class="modal">
+  <div class="mbox">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <b>Quick Switcher (Ctrl+K)</b>
+      <button type="button" class="ghost" id="btn-cmdk-close">Esc</button>
+    </div>
+    <input id="cmdk-in" placeholder="Jump to channel or view..."/>
+    <div id="cmdk-res" class="cmdk-res"></div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;border-top:1px solid var(--brd);padding-top:8px">
+      <button type="button" class="cmd-view-btn" data-v="files">Files</button>
+      <button type="button" class="cmd-view-btn" data-v="auto">Automations</button>
+      <button type="button" class="cmd-view-btn" data-v="notif">Notifications</button>
+      <button type="button" id="btn-mob-canvas">Canvas</button>
+      <button type="button" id="btn-mob-wal">Verify WAL</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast-wrap" class="toast-wrap"></div>
+
 <script>
-var curCh='general',curView='chat',curThread=0,showPinned=false,allChs=[],es=null;
+var curCh=localStorage.getItem('kb_ch')||'general',curView='chat',curThread=0,showPinned=false,editingId=0,allChs=[],es=null,searchTimer=null;
+if(localStorage.getItem('kb_theme')==='light')document.body.classList.add('light');
 function q(id){return document.getElementById(id);}
-function enc(o){return Object.keys(o).map(function(k){return encodeURIComponent(k)+'='+encodeURIComponent(o[k]||'');}).join('&');}
-function post(u,o,cb){fetch(u,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:enc(o)}).then(function(r){return r.text();}).then(cb);}
+function enc(o){return Object.keys(o).map(function(k){return encodeURIComponent(k)+'='+encodeURIComponent(o[k]===undefined?'':o[k]);}).join('&');}
+function post(u,o,cb){fetch(u,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:enc(o)}).then(function(r){return r.text();}).then(function(t){if(cb)cb(t);});}
 function el(tag,cls,txt){var x=document.createElement(tag);if(cls)x.className=cls;if(txt!==undefined)x.textContent=txt;return x;}
-q('btn-menu').onclick=function(){q('sidebar').classList.toggle('open');};
-function setView(v){curView=v;['chat','tasks','decs','polls','files','auto','notif'].forEach(function(k){q('rb-'+k).classList.toggle('active',k===v);});q('compose-msg').style.display=v==='chat'?'flex':'none';q('compose-task').style.display=v==='tasks'?'flex':'none';q('compose-dec').style.display=v==='decs'?'flex':'none';q('compose-poll').style.display=v==='polls'?'flex':'none';q('compose-file').style.display=v==='files'?'flex':'none';q('compose-auto').style.display=v==='auto'?'flex':'none';loadFeed();}
+function toast(msg){var w=q('toast-wrap'),t=el('div','toast',msg);w.appendChild(t);setTimeout(function(){if(t.parentNode)t.parentNode.removeChild(t);},2600);}
+function isAiName(n){return n.indexOf('agent')>=0||n.indexOf('bot')>=0;}
+function avClass(n){if(isAiName(n))return'avatar av-agent';return(n==='human'||n==='alice')?'avatar av-human':'avatar av-alt';}
+function toggleSidebar(open){q('sidebar').classList.toggle('open',open);q('scrim').classList.toggle('open',open);}
+q('btn-menu').onclick=function(){toggleSidebar(!q('sidebar').classList.contains('open'));};
+q('scrim').onclick=function(){toggleSidebar(false);};
+function toggleTheme(){document.body.classList.toggle('light');localStorage.setItem('kb_theme',document.body.classList.contains('light')?'light':'dark');}
+q('btn-theme').onclick=toggleTheme;q('btn-side-theme').onclick=toggleTheme;
+
+function setView(v){
+  curView=v;
+  ['chat','tasks','decs','polls','files','auto','notif'].forEach(function(k){
+    if(q('rb-'+k))q('rb-'+k).classList.toggle('active',k===v);
+  });
+  ['chat','tasks','decs','polls'].forEach(function(k){
+    if(q('mb-'+k))q('mb-'+k).classList.toggle('active',k===v);
+  });
+  if(q('mb-more'))q('mb-more').classList.toggle('active',['files','auto','notif'].indexOf(v)>=0);
+  q('compose-msg').style.display=v==='chat'?'block':'none';
+  q('compose-task').style.display=v==='tasks'?'block':'none';
+  q('compose-dec').style.display=v==='decs'?'block':'none';
+  q('compose-poll').style.display=v==='polls'?'block':'none';
+  q('compose-file').style.display=v==='files'?'block':'none';
+  q('compose-auto').style.display=v==='auto'?'block':'none';
+  var titles={tasks:'Kanban Task Board',decs:'Post-Quantum Quorum Decisions',polls:'Live Polls — #'+curCh,files:'Workspace Files',auto:'Workflow Automations',notif:'Notifications'};
+  if(v==='chat'){
+    var isDm=curCh.indexOf('dm:')===0;
+    q('hdr-title').textContent=(isDm?'@ ':'#')+curCh;
+  }else{
+    q('hdr-title').textContent=titles[v]||'KorBoard';
+  }
+  loadFeed();
+}
 ['chat','tasks','decs','polls','files','auto','notif'].forEach(function(k){q('rb-'+k).onclick=function(){setView(k);};});
-q('btn-theme').onclick=function(){document.body.classList.toggle('light');};
+['chat','tasks','decs','polls'].forEach(function(k){q('mb-'+k).onclick=function(){setView(k);};});
+q('mb-more').onclick=function(){openCmdk();};
 q('btn-drw-close').onclick=function(){q('drawer').classList.remove('open');curThread=0;};
-function openThread(mid){curThread=mid;q('drw-title').textContent='Thread #'+mid;q('drw-thread-ctl').style.display='flex';q('drw-canvas-ctl').style.display='none';q('drawer').classList.add('open');loadThread();}
-function loadThread(){if(!curThread)return;fetch('/api/messages?channel='+encodeURIComponent(curCh)+'&thread='+curThread).then(function(r){return r.json();}).then(function(d){var b=q('drw-body');b.replaceChildren();d.forEach(function(m){b.appendChild(renderMsgCard(m,false));});});}
-function openCanvas(){q('drw-title').textContent='#'+curCh+' Canvas';q('drw-thread-ctl').style.display='none';q('drw-canvas-ctl').style.display='flex';q('drawer').classList.add('open');q('drw-body').replaceChildren();fetch('/api/canvas?channel='+encodeURIComponent(curCh)).then(function(r){return r.text();}).then(function(t){q('cv-md').value=t;q('drw-body').appendChild(el('div','msg-body',t||'(empty canvas)'));});}
+
+function openThread(mid){
+  curThread=mid;
+  q('drw-title').textContent='Thread #'+mid;
+  q('drw-thread-ctl').style.display='block';
+  q('drw-canvas-ctl').style.display='none';
+  q('drawer').classList.add('open');
+  loadThread();
+}
+function loadThread(){
+  if(!curThread)return;
+  fetch('/api/messages?channel='+encodeURIComponent(curCh)+'&thread='+curThread).then(function(r){return r.json();}).then(function(d){
+    var b=q('drw-body');b.replaceChildren();
+    d.forEach(function(m,idx){
+      if(idx===1)b.appendChild(el('div','sec',(d.length-1)+(d.length===2?' reply':' replies')));
+      b.appendChild(renderMsgCard(m,false,false));
+    });
+  });
+}
+function openCanvas(){
+  q('drw-title').textContent='#'+curCh+' Canvas';
+  q('drw-thread-ctl').style.display='none';
+  q('drw-canvas-ctl').style.display='block';
+  q('drawer').classList.add('open');
+  q('drw-body').replaceChildren();
+  fetch('/api/canvas?channel='+encodeURIComponent(curCh)).then(function(r){return r.text();}).then(function(t){
+    q('cv-md').value=t;
+    var box=el('div','card');
+    box.appendChild(el('b','','Channel Doc & Runbook'));
+    box.appendChild(el('div','msg-body',t||'No canvas notes yet. Add markdown below and save.'));
+    q('drw-body').appendChild(box);
+  });
+}
 q('btn-canvas').onclick=openCanvas;
-q('btn-cv-save').onclick=function(){post('/api/canvas',{channel:curCh,markdown:q('cv-md').value},function(){openCanvas();});};
-function renderMsgCard(m,allowThread){var c=el('div','msg'+(m.pinned?' pinned':''));var top=el('div','msg-top');var left=el('div','row');left.appendChild(el('span','avatar',m.sender.slice(0,2).toUpperCase()));left.appendChild(el('strong','',m.sender));if(m.pinned)left.appendChild(el('span','pill','PINNED'));if(m.flagged)left.appendChild(el('span','pill','INJECTION_GUARD'));if(m.edited)left.appendChild(el('small','','(edited)'));var acts=el('div','msg-actions');if(allowThread){var rb=el('button','','Thread');rb.onclick=function(){openThread(m.id);};acts.appendChild(rb);}['rocket','thumbsup','eyes'].forEach(function(em){var eb=el('button','',em==='rocket'?'+Rocket':em==='thumbsup'?'+1':'+Look');eb.onclick=function(){post('/api/react',{message_id:String(m.id),emoji:em,user:q('sender').value},function(){loadFeed();loadThread();});};acts.appendChild(eb);});var pb=el('button','',m.pinned?'Unpin':'Pin');pb.onclick=function(){post('/api/pin',{message_id:String(m.id),pin:m.pinned?'0':'1'},function(){loadFeed();});};acts.appendChild(pb);var eb2=el('button','','Edit');eb2.onclick=function(){var nb=prompt('Edit message',m.body);if(nb!==null)post('/api/message/edit',{message_id:String(m.id),body:nb},function(){loadFeed();});};acts.appendChild(eb2);var db=el('button','','Del');db.onclick=function(){post('/api/message/delete',{message_id:String(m.id)},function(){loadFeed();});};acts.appendChild(db);top.appendChild(left);top.appendChild(acts);c.appendChild(top);if(m.body.indexOf('```')>=0){var parts=m.body.split('```');parts.forEach(function(pt,idx){c.appendChild(el('div',idx%2===1?'codeblock':'msg-body',pt.trim()));});}else{c.appendChild(el('div','msg-body',m.body));}if(m.reactions&&m.reactions.length){var rr=el('div','reacts');m.reactions.forEach(function(rx){var ch=el('span','rchip',rx.emoji+' '+rx.count);ch.onclick=function(){post('/api/react',{message_id:String(m.id),emoji:rx.emoji,user:q('sender').value},function(){loadFeed();});};rr.appendChild(ch);});c.appendChild(rr);}return c;}
-function loadChannels(){fetch('/api/channels').then(function(r){return r.json();}).then(function(d){allChs=d||[];var cl=q('ch-list'),dl=q('dm-list');cl.replaceChildren();dl.replaceChildren();allChs.forEach(function(c){var isDm=c.name.indexOf('dm:')===0;var row=el('div','ch-row'+(c.name===curCh?' active':''),(isDm?'@ ':c.is_private?'[Lock] ':'# ')+c.name+(c.starred?' *':''));row.onclick=function(){curCh=c.name;q('hdr-title').textContent=(isDm?'':'#')+curCh;q('hdr-topic').textContent=c.topic||'Channel';q('sidebar').classList.remove('open');setView('chat');loadChannels();};(isDm?dl:cl).appendChild(row);});});}
-function loadPresence(){fetch('/api/presence').then(function(r){return r.json();}).then(function(d){var pl=q('pres-list');pl.replaceChildren();d.forEach(function(p){var row=el('div','ch-row');var lf=el('span');lf.appendChild(el('span','dot '+p.status));lf.appendChild(document.createTextNode(p.name));row.appendChild(lf);row.appendChild(el('small','',p.status));pl.appendChild(row);});});}
-function loadFeed(){var f=q('feed');f.replaceChildren();if(curView==='chat'){fetch('/api/messages?channel='+encodeURIComponent(curCh)).then(function(r){return r.json();}).then(function(d){d.filter(function(m){return !m.deleted&&(!showPinned||m.pinned)&&m.thread_id===0;}).forEach(function(m){f.appendChild(renderMsgCard(m,true));});});}else if(curView==='tasks'){fetch('/api/tasks').then(function(r){return r.json();}).then(function(d){var kb=el('div','kanban');['OPEN','IN_PROGRESS','DONE'].forEach(function(st){var col=el('div','kcol');col.appendChild(el('b','',st));d.filter(function(t){return t.status===st;}).forEach(function(t){var card=el('div','msg');card.appendChild(el('b','','#'+t.id+' ['+t.priority+'] '+t.title));card.appendChild(el('small','','@'+t.assignee));var rw=el('div','row');['OPEN','IN_PROGRESS','DONE'].forEach(function(nxt){if(nxt!==st){var b=el('button','',nxt);b.onclick=function(){post('/api/tasks',{action:'status',task_id:String(t.id),status:nxt},loadFeed);};rw.appendChild(b);}});card.appendChild(rw);col.appendChild(card);});kb.appendChild(col);});f.appendChild(kb);});}else if(curView==='decs'){fetch('/api/decisions').then(function(r){return r.json();}).then(function(d){d.forEach(function(x){var c=el('div','msg');c.appendChild(el('b','','Decision #'+x.id+' ['+x.status+'] ('+x.yes+'/'+x.quorum+')'));c.appendChild(el('div','msg-body',x.title));if(x.has_pqc)c.appendChild(el('span','pill','PQC SIGNED'));var rw=el('div','row');var vy=el('button','','Vote YES (PQC)');vy.onclick=function(){post('/api/decisions',{action:'vote',decision_id:String(x.id),voter:q('sender').value,vote:'yes',pq_seed:q('d-seed').value},loadFeed);};var vn=el('button','','Vote NO');vn.onclick=function(){post('/api/decisions',{action:'vote',decision_id:String(x.id),voter:q('sender').value,vote:'no'},loadFeed);};rw.appendChild(vy);rw.appendChild(vn);c.appendChild(rw);f.appendChild(c);});});}else if(curView==='polls'){fetch('/api/polls?channel='+encodeURIComponent(curCh)).then(function(r){return r.json();}).then(function(d){d.forEach(function(p){var c=el('div','msg');c.appendChild(el('b','','Poll #'+p.id+': '+p.question));var tot=p.counts.reduce(function(a,b){return a+b;},0)||1;p.options.forEach(function(opt,idx){var cnt=p.counts[idx]||0;var btn=el('button','',opt+' ('+cnt+')');btn.onclick=function(){post('/api/polls',{action:'vote',poll_id:String(p.id),option:String(idx),voter:q('sender').value},loadFeed);};var bar=el('div','poll-bar');var fill=el('div','poll-fill');fill.style.width=Math.round(cnt*100/tot)+'%';bar.appendChild(fill);c.appendChild(btn);c.appendChild(bar);});f.appendChild(c);});});}else if(curView==='files'){fetch('/api/files').then(function(r){return r.json();}).then(function(d){d.forEach(function(x){var c=el('div','msg');c.appendChild(el('b','',x.name+' ('+x.bytes+'B)'));c.appendChild(el('small','','sha256:'+x.sha256.slice(0,16)+' | #'+x.channel+' by '+x.uploader));var a=el('a','','Download');a.href='/api/files/download?name='+encodeURIComponent(x.name);a.style.color='var(--acc)';c.appendChild(a);f.appendChild(c);});});}else if(curView==='auto'){fetch('/api/automations').then(function(r){return r.json();}).then(function(d){d.forEach(function(a){var c=el('div','msg');c.appendChild(el('b','','Rule #'+a.id+': #'+a.channel+' keyword "'+a.keyword+'" -> @'+a.assignee));f.appendChild(c);});});}else if(curView==='notif'){fetch('/api/notifications').then(function(r){return r.json();}).then(function(d){d.forEach(function(n){var c=el('div','msg');c.appendChild(el('b','',(n.read?'[READ] ':'[UNREAD] ')+'@'+n.target));c.appendChild(el('div','',n.summary));f.appendChild(c);});});}}
-q('btn-new-ch').onclick=function(){var n=q('new-ch').value.trim();if(!n)return;post('/api/channels',{name:n,private:q('new-priv').value},function(){curCh=n;q('new-ch').value='';loadChannels();setView('chat');});};
-q('btn-new-dm').onclick=function(){var to=q('dm-to').value.trim();if(!to)return;post('/api/dm',{from:q('sender').value,to:to,body:'Started DM with @'+to},function(){q('dm-to').value='';loadChannels();});};
-q('btn-send').onclick=function(){var b=q('msg-body').value;if(!b)return;post('/api/post',{channel:curCh,thread_id:'0',sender:q('sender').value,body:b},function(){q('msg-body').value='';loadFeed();loadChannels();});};
-q('btn-th-send').onclick=function(){var b=q('th-msg').value;if(!b||!curThread)return;post('/api/post',{channel:curCh,thread_id:String(curThread),sender:q('sender').value,body:b},function(){q('th-msg').value='';loadThread();});};
-q('btn-task-add').onclick=function(){post('/api/tasks',{action:'create',title:q('t-title').value,assignee:q('t-who').value,priority:q('t-prio').value,creator:q('sender').value},function(){q('t-title').value='';loadFeed();});};
-q('btn-dec-add').onclick=function(){post('/api/decisions',{action:'propose',title:q('d-title').value,proposer:q('sender').value,quorum:q('d-quorum').value},function(){q('d-title').value='';loadFeed();});};
-q('btn-poll-add').onclick=function(){post('/api/polls',{action:'create',channel:curCh,question:q('p-q').value,options:q('p-opts').value,creator:q('sender').value},function(){q('p-q').value='';q('p-opts').value='';loadFeed();});};
-q('btn-file-add').onclick=function(){post('/api/files',{channel:curCh,uploader:q('sender').value,filename:q('f-name').value,content:q('f-body').value},function(){q('f-name').value='';q('f-body').value='';loadFeed();});};
-q('btn-auto-add').onclick=function(){post('/api/automations',{channel:curCh,keyword:q('a-kw').value,assignee:q('a-who').value},function(){q('a-kw').value='';loadFeed();});};
-q('my-status').onchange=function(){post('/api/presence',{name:q('sender').value,status:q('my-status').value,role:'user',note:'live'},loadPresence);};
-q('btn-pinned').onclick=function(){showPinned=!showPinned;q('btn-pinned').textContent=showPinned?'All Msgs':'Pinned';loadFeed();};
-q('btn-verify').onclick=function(){fetch('/api/verify').then(function(r){return r.text();}).then(function(t){q('hdr-topic').textContent=t;});};
-q('btn-search').onclick=function(){fetch('/api/search?q='+encodeURIComponent(q('search').value)).then(function(r){return r.json();}).then(function(d){var f=q('feed');f.replaceChildren();d.forEach(function(m){f.appendChild(renderMsgCard(m,false));});});};
-function openCmdk(){q('cmdk').classList.add('open');q('cmdk-in').focus();}q('btn-cmdk').onclick=openCmdk;q('btn-cmdk-close').onclick=function(){q('cmdk').classList.remove('open');};
-q('cmdk-in').oninput=function(){var v=q('cmdk-in').value.toLowerCase(),bx=q('cmdk-res');bx.replaceChildren();allChs.filter(function(c){return c.name.toLowerCase().indexOf(v)>=0;}).forEach(function(c){var r=el('div','ch-row','#'+c.name);r.onclick=function(){curCh=c.name;q('hdr-title').textContent='#'+curCh;q('cmdk').classList.remove('open');setView('chat');loadChannels();};bx.appendChild(r);});};
-function connectSse(){if(typeof EventSource==='undefined')return;es=new EventSource('/api/events');es.onmessage=function(){loadFeed();loadChannels();loadPresence();if(curThread)loadThread();};}
-loadChannels();loadPresence();loadFeed();connectSse();
-</script></body></html>
+q('btn-mob-canvas').onclick=function(){q('cmdk').classList.remove('open');openCanvas();};
+q('btn-cv-save').onclick=function(){post('/api/canvas',{channel:curCh,markdown:q('cv-md').value},function(){toast('Canvas saved');openCanvas();});};
+
+function appendRichText(parent,txt){
+  var tokens=txt.split(/(`[^`]+`|@[a-zA-Z0-9_-]+)/g);
+  tokens.forEach(function(tok){
+    if(!tok)return;
+    if(tok.length>2&&tok[0]==='`'&&tok[tok.length-1]==='`'){
+      parent.appendChild(el('code','inline-code',tok.slice(1,-1)));
+    }else if(tok[0]==='@'&&tok.length>1){
+      parent.appendChild(el('span','mention-chip',tok));
+    }else{
+      parent.appendChild(document.createTextNode(tok));
+    }
+  });
+}
+
+function renderMsgCard(m,allowThread,grouped,replyCount){
+  var row=el('div','msg-row'+(grouped?' grouped':'')+(m.pinned?' pinned':'')+(m.flagged?' flagged':''));
+  var avc=el('div','av-col');
+  if(grouped){
+    avc.appendChild(el('span','msg-gutter-id','#'+m.id));
+  }else{
+    avc.appendChild(el('div',avClass(m.sender),m.sender.slice(0,2).toUpperCase()));
+  }
+  row.appendChild(avc);
+
+  var main=el('div','msg-main');
+  if(!grouped){
+    var meta=el('div','msg-meta');
+    meta.appendChild(el('span','msg-sender',m.sender));
+    if(isAiName(m.sender))meta.appendChild(el('span','pill ai','AI AGENT'));
+    meta.appendChild(el('span','msg-id','#'+m.id));
+    if(m.pinned)meta.appendChild(el('span','pill warn','PINNED'));
+    if(m.flagged)meta.appendChild(el('span','pill err','PROMPT GUARD'));
+    if(m.edited)meta.appendChild(el('span','msg-id','(edited)'));
+    main.appendChild(meta);
+  }
+
+  if(editingId===m.id){
+    var ebox=el('div','inline-edit-box');
+    var ein=el('input','');ein.value=m.body;
+    var esave=el('button','primary','Save');
+    esave.onclick=function(){post('/api/message/edit',{message_id:String(m.id),body:ein.value},function(){editingId=0;toast('Message edited');loadFeed();loadThread();});};
+    var ecan=el('button','','Cancel');
+    ecan.onclick=function(){editingId=0;loadFeed();loadThread();};
+    ebox.appendChild(ein);ebox.appendChild(esave);ebox.appendChild(ecan);
+    main.appendChild(ebox);
+  }else if(m.body.indexOf('```')>=0){
+    var parts=m.body.split('```');
+    parts.forEach(function(pt,idx){
+      if(idx%2===1){main.appendChild(el('div','codeblock',pt.replace(/^\n+|\n+$/g,'')));}
+      else if(pt.trim()){var d=el('div','msg-body');appendRichText(d,pt.trim());main.appendChild(d);}
+    });
+  }else{
+    var b=el('div','msg-body');
+    appendRichText(b,m.body);
+    main.appendChild(b);
+  }
+
+  if(m.reactions&&m.reactions.length){
+    var rr=el('div','reacts');
+    var emoMap={rocket:'\uD83D\uDE80',thumbsup:'\uD83D\uDC4D',eyes:'\uD83D\uDC40',fire:'\uD83D\uDD25'};
+    m.reactions.forEach(function(rx){
+      var label=(emoMap[rx.emoji]||rx.emoji)+' '+rx.count;
+      var ch=el('span','rchip',label);
+      ch.onclick=function(){post('/api/react',{message_id:String(m.id),emoji:rx.emoji,user:q('sender').value},function(){loadFeed();loadThread();});};
+      rr.appendChild(ch);
+    });
+    main.appendChild(rr);
+  }
+
+  if(allowThread&&replyCount>0){
+    var tp=el('div','thread-pill',replyCount+(replyCount===1?' reply':' replies')+' — View thread');
+    tp.onclick=function(){openThread(m.id);};
+    main.appendChild(tp);
+  }
+
+  var hb=el('div','hover-bar');
+  [['rocket','\uD83D\uDE80'],['thumbsup','\uD83D\uDC4D'],['eyes','\uD83D\uDC40']].forEach(function(pair){
+    var eb=el('button','',pair[1]);eb.title='React '+pair[0];
+    eb.onclick=function(){post('/api/react',{message_id:String(m.id),emoji:pair[0],user:q('sender').value},function(){loadFeed();loadThread();});};
+    hb.appendChild(eb);
+  });
+  if(allowThread){
+    var rb=el('button','','Reply');
+    rb.onclick=function(){openThread(m.id);};
+    hb.appendChild(rb);
+  }
+  var pb=el('button','',m.pinned?'Unpin':'Pin');
+  pb.onclick=function(){post('/api/pin',{message_id:String(m.id),pin:m.pinned?'0':'1'},function(){loadFeed();});};
+  hb.appendChild(pb);
+  var eb2=el('button','','Edit');
+  eb2.onclick=function(){editingId=m.id;loadFeed();loadThread();};
+  hb.appendChild(eb2);
+  var db=el('button','','Del');
+  db.onclick=function(){post('/api/message/delete',{message_id:String(m.id)},function(){toast('Message deleted');loadFeed();loadThread();});};
+  hb.appendChild(db);
+  main.appendChild(hb);
+  row.appendChild(main);
+  return row;
+}
+
+function loadChannels(){
+  fetch('/api/channels').then(function(r){return r.json();}).then(function(d){
+    allChs=d||[];
+    var cl=q('ch-list'),dl=q('dm-list');
+    cl.replaceChildren();dl.replaceChildren();
+    allChs.forEach(function(c){
+      var isDm=c.name.indexOf('dm:')===0;
+      var row=el('div','ch-row'+(c.name===curCh?' active':''));
+      var lf=el('span','');
+      lf.appendChild(el('span','ch-prefix',isDm?'@':c.is_private?'[Lock]':'#'));
+      lf.appendChild(document.createTextNode(isDm?c.name.replace('dm:',''):c.name));
+      row.appendChild(lf);
+      if(!isDm){
+        var st=el('span','star-btn'+(c.starred?' on':''),c.starred?'\u2605':'\u2606');
+        st.onclick=function(ev){ev.stopPropagation();post('/api/channels',{name:c.name,star:c.starred?'0':'1'},loadChannels);};
+        row.appendChild(st);
+      }
+      row.onclick=function(){
+        curCh=c.name;localStorage.setItem('kb_ch',curCh);
+        q('hdr-topic').textContent=c.topic||'Shared channel';
+        q('msg-body').placeholder='Message '+(isDm?'@'+c.name.replace('dm:',''):'#'+curCh)+' — Enter to send';
+        toggleSidebar(false);setView('chat');loadChannels();
+      };
+      (isDm?dl:cl).appendChild(row);
+    });
+  });
+}
+
+function loadPresence(){
+  fetch('/api/presence').then(function(r){return r.json();}).then(function(d){
+    var pl=q('pres-list');pl.replaceChildren();
+    (d||[]).forEach(function(p){
+      var row=el('div','ch-row');
+      var lf=el('span','');lf.style.display='flex';lf.style.alignItems='center';
+      lf.appendChild(el('span','dot '+p.status));
+      lf.appendChild(document.createTextNode(p.name));
+      row.appendChild(lf);
+      row.appendChild(el('small','',p.status));
+      pl.appendChild(row);
+    });
+  });
+}
+
+function refreshNotifBadge(){
+  fetch('/api/notifications').then(function(r){return r.json();}).then(function(d){
+    var unread=(d||[]).filter(function(n){return!n.read;}).length;
+    var b=q('notif-badge');b.textContent=String(unread);b.classList.toggle('show',unread>0);
+  });
+}
+
+function loadFeed(){
+  var f=q('feed');
+  if(curView==='chat'){
+    fetch('/api/messages?channel='+encodeURIComponent(curCh)).then(function(r){return r.json();}).then(function(d){
+      f.replaceChildren();
+      var hero=el('div','hero-banner');
+      hero.appendChild(el('h2','',(curCh.indexOf('dm:')===0?'Direct Message: @'+curCh.replace('dm:',''):'#'+curCh)));
+      hero.appendChild(el('p','','Every message is DLP-scrubbed, scanned for prompt injection, and anchored in the SHA-256 WAL ledger.'));
+      var hc=el('div','hero-chips');
+      var b1=el('button','','+ New Task');b1.onclick=function(){setView('tasks');};
+      var b2=el('button','','+ Launch Poll');b2.onclick=function(){setView('polls');};
+      var b3=el('button','','+ PQC Decision');b3.onclick=function(){setView('decs');};
+      hc.appendChild(b1);hc.appendChild(b2);hc.appendChild(b3);hero.appendChild(hc);
+      f.appendChild(hero);
+
+      var repliesByRoot={};
+      (d||[]).forEach(function(m){if(!m.deleted&&m.thread_id>0){repliesByRoot[m.thread_id]=(repliesByRoot[m.thread_id]||0)+1;}});
+      var roots=(d||[]).filter(function(m){return!m.deleted&&(!showPinned||m.pinned)&&m.thread_id===0;});
+      var prevSender='';
+      roots.forEach(function(m){
+        var grouped=(m.sender===prevSender&&!m.pinned&&!m.flagged&&editingId!==m.id);
+        prevSender=m.sender;
+        f.appendChild(renderMsgCard(m,true,grouped,repliesByRoot[m.id]||0));
+      });
+      if(!editingId)f.scrollTop=f.scrollHeight;
+    });
+  }else if(curView==='tasks'){
+    fetch('/api/tasks').then(function(r){return r.json();}).then(function(d){
+      f.replaceChildren();
+      var kb=el('div','kanban');
+      ['OPEN','IN_PROGRESS','DONE'].forEach(function(st){
+        var list=(d||[]).filter(function(t){return t.status===st;});
+        var col=el('div','kcol');
+        var kh=el('div','kcol-head');
+        kh.appendChild(el('span','',st.replace('_',' ')));
+        kh.appendChild(el('span','pill',String(list.length)));
+        col.appendChild(kh);
+        list.forEach(function(t){
+          var card=el('div','card');
+          var top=el('div','msg-meta');
+          var pc=t.priority==='CRITICAL'?'pill err':t.priority==='HIGH'?'pill warn':'pill';
+          top.appendChild(el('span',pc,t.priority));
+          top.appendChild(el('span','msg-id','#'+t.id));
+          card.appendChild(top);
+          card.appendChild(el('b','',t.title));
+          card.appendChild(el('small','','Assignee: @'+t.assignee));
+          var rw=el('div','');rw.style.display='flex';rw.style.gap='5px';rw.style.flexWrap='wrap';
+          ['OPEN','IN_PROGRESS','DONE'].forEach(function(nxt){
+            if(nxt!==st){
+              var b=el('button','',nxt==='IN_PROGRESS'?'Start':nxt==='DONE'?'Complete':'Reopen');
+              b.onclick=function(){post('/api/tasks',{action:'status',task_id:String(t.id),status:nxt},loadFeed);};
+              rw.appendChild(b);
+            }
+          });
+          card.appendChild(rw);col.appendChild(card);
+        });
+        kb.appendChild(col);
+      });
+      f.appendChild(kb);
+    });
+  }else if(curView==='decs'){
+    fetch('/api/decisions').then(function(r){return r.json();}).then(function(d){
+      f.replaceChildren();
+      if(!(d&&d.length)){f.appendChild(el('div','card','No governance proposals yet. Use the bar below to propose one.'));return;}
+      d.forEach(function(x){
+        var c=el('div','card');
+        var top=el('div','msg-meta');
+        top.appendChild(el('b','','Proposal #'+x.id));
+        top.appendChild(el('span',x.status==='APPROVED'?'pill ok':'pill warn',x.status+' ('+x.yes+'/'+x.quorum+')'));
+        if(x.has_pqc)top.appendChild(el('span','pill ai','FIPS 204 ML-DSA-65'));
+        c.appendChild(top);
+        c.appendChild(el('div','msg-body',x.title));
+        var bar=el('div','poll-bar');var fill=el('div','poll-fill');
+        fill.style.width=Math.min(100,Math.round((x.yes*100)/Math.max(1,x.quorum)))+'%';
+        bar.appendChild(fill);c.appendChild(bar);
+        var rw=el('div','');rw.style.display='flex';rw.style.gap='6px';
+        var vy=el('button','primary','Approve + PQC Sign');
+        vy.onclick=function(){post('/api/decisions',{action:'vote',decision_id:String(x.id),voter:q('sender').value,vote:'yes',pq_seed:q('d-seed').value},function(res){toast(res);loadFeed();});};
+        var vn=el('button','','Reject');
+        vn.onclick=function(){post('/api/decisions',{action:'vote',decision_id:String(x.id),voter:q('sender').value,vote:'no'},function(res){toast(res);loadFeed();});};
+        rw.appendChild(vy);rw.appendChild(vn);c.appendChild(rw);f.appendChild(c);
+      });
+    });
+  }else if(curView==='polls'){
+    fetch('/api/polls?channel='+encodeURIComponent(curCh)).then(function(r){return r.json();}).then(function(d){
+      f.replaceChildren();
+      if(!(d&&d.length)){f.appendChild(el('div','card','No active polls in #'+curCh+'. Launch one below!'));return;}
+      d.forEach(function(p){
+        var c=el('div','card');
+        c.appendChild(el('b','','Poll #'+p.id+': '+p.question));
+        var tot=p.counts.reduce(function(a,b){return a+b;},0)||1;
+        p.options.forEach(function(opt,idx){
+          var cnt=p.counts[idx]||0,pct=Math.round(cnt*100/tot);
+          var box=el('div','poll-opt');
+          var hdr=el('div','');hdr.style.display='flex';hdr.style.justifyContent='space-between';
+          hdr.appendChild(el('span','',opt));hdr.appendChild(el('span','pill',cnt+' ('+pct+'%)'));
+          var bar=el('div','poll-bar');var fill=el('div','poll-fill');fill.style.width=pct+'%';bar.appendChild(fill);
+          box.appendChild(hdr);box.appendChild(bar);
+          box.onclick=function(){post('/api/polls',{action:'vote',poll_id:String(p.id),option:String(idx),voter:q('sender').value},loadFeed);};
+          c.appendChild(box);
+        });
+        f.appendChild(c);
+      });
+    });
+  }else if(curView==='files'){
+    fetch('/api/files').then(function(r){return r.json();}).then(function(d){
+      f.replaceChildren();
+      if(!(d&&d.length)){f.appendChild(el('div','card','No shared files yet.'));return;}
+      d.forEach(function(x){
+        var c=el('div','card');
+        var top=el('div','msg-meta');
+        top.appendChild(el('b','',x.name));top.appendChild(el('span','pill',x.bytes+' B'));
+        top.appendChild(el('span','msg-id','sha256:'+x.sha256.slice(0,16)));
+        c.appendChild(top);
+        c.appendChild(el('small','','Uploaded in #'+x.channel+' by '+x.uploader));
+        var a=el('a','','Download Attachment');a.href='/api/files/download?name='+encodeURIComponent(x.name);a.style.color='var(--acc)';a.style.fontWeight='650';
+        c.appendChild(a);f.appendChild(c);
+      });
+    });
+  }else if(curView==='auto'){
+    fetch('/api/automations').then(function(r){return r.json();}).then(function(d){
+      f.replaceChildren();
+      if(!(d&&d.length)){f.appendChild(el('div','card','No automation rules yet. Add a keyword -> agent rule below.'));return;}
+      d.forEach(function(a){
+        var c=el('div','card');
+        c.appendChild(el('b','','Rule #'+a.id+': Auto-Assign'));
+        c.appendChild(el('div','msg-body','When #'+a.channel+' contains "'+a.keyword+'" -> create task & alert @'+a.assignee));
+        f.appendChild(c);
+      });
+    });
+  }else if(curView==='notif'){
+    fetch('/api/notifications').then(function(r){return r.json();}).then(function(d){
+      f.replaceChildren();
+      var ackBtn=el('button','primary','Mark All Read');ackBtn.style.width='fit-content';ackBtn.style.marginBottom='8px';
+      ackBtn.onclick=function(){post('/api/notifications/ack',{target:''},function(){toast('Notifications cleared');loadFeed();refreshNotifBadge();});};
+      f.appendChild(ackBtn);
+      (d||[]).forEach(function(n){
+        var c=el('div','card');
+        var top=el('div','msg-meta');
+        top.appendChild(el('span',n.read?'pill':'pill warn',n.read?'READ':'UNREAD'));
+        top.appendChild(el('b','','@'+n.target));
+        c.appendChild(top);
+        c.appendChild(el('div','msg-body',n.summary));
+        f.appendChild(c);
+      });
+    });
+  }
+}
+
+function sendMsg(){
+  var b=q('msg-body').value;
+  if(!b.trim())return;
+  q('slash-pop').classList.remove('open');
+  post('/api/post',{channel:curCh,thread_id:'0',sender:q('sender').value,body:b},function(){
+    q('msg-body').value='';q('msg-body').style.height='auto';
+    loadFeed();loadChannels();refreshNotifBadge();
+  });
+}
+q('btn-send').onclick=sendMsg;
+q('msg-body').addEventListener('keydown',function(e){
+  if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMsg();}
+});
+q('msg-body').addEventListener('input',function(){
+  this.style.height='auto';this.style.height=Math.min(140,this.scrollHeight)+'px';
+  q('slash-pop').classList.toggle('open',this.value==='/');
+});
+Array.prototype.forEach.call(document.querySelectorAll('.slash-item'),function(item){
+  item.onclick=function(){
+    q('msg-body').value=item.getAttribute('data-cmd');
+    q('slash-pop').classList.remove('open');q('msg-body').focus();
+  };
+});
+q('fmt-bold').onclick=function(){q('msg-body').value+='**bold** ';q('msg-body').focus();};
+q('fmt-code').onclick=function(){q('msg-body').value+='```\ncode\n```';q('msg-body').focus();};
+q('fmt-mention').onclick=function(){q('msg-body').value+='@agent-1 ';q('msg-body').focus();};
+q('fmt-slash').onclick=function(){q('slash-pop').classList.toggle('open');};
+q('fmt-attach').onclick=function(){setView('files');q('f-name').focus();};
+
+q('btn-new-ch').onclick=function(){var n=q('new-ch').value.trim();if(!n)return;post('/api/channels',{name:n,private:q('new-priv').value},function(){curCh=n;q('new-ch').value='';toggleSidebar(false);loadChannels();setView('chat');});};
+q('btn-new-dm').onclick=function(){var to=q('dm-to').value.trim();if(!to)return;post('/api/dm',{from:q('sender').value,to:to,body:'Started DM with @'+to},function(){q('dm-to').value='';toggleSidebar(false);loadChannels();});};
+q('btn-th-send').onclick=function(){var b=q('th-msg').value;if(!b||!curThread)return;post('/api/post',{channel:curCh,thread_id:String(curThread),sender:q('sender').value,body:b},function(){q('th-msg').value='';loadThread();loadFeed();});};
+q('btn-task-add').onclick=function(){if(!q('t-title').value.trim())return;post('/api/tasks',{action:'create',title:q('t-title').value,assignee:q('t-who').value,priority:q('t-prio').value,creator:q('sender').value},function(){q('t-title').value='';toast('Task created');loadFeed();});};
+q('btn-dec-add').onclick=function(){if(!q('d-title').value.trim())return;post('/api/decisions',{action:'propose',title:q('d-title').value,proposer:q('sender').value,quorum:q('d-quorum').value},function(){q('d-title').value='';toast('Proposal created');loadFeed();});};
+q('btn-poll-add').onclick=function(){if(!q('p-q').value.trim())return;post('/api/polls',{action:'create',channel:curCh,question:q('p-q').value,options:q('p-opts').value||'Yes;No',creator:q('sender').value},function(){q('p-q').value='';q('p-opts').value='';toast('Poll launched');loadFeed();});};
+q('btn-file-add').onclick=function(){if(!q('f-name').value.trim())return;post('/api/files',{channel:curCh,uploader:q('sender').value,filename:q('f-name').value,content:q('f-body').value},function(res){q('f-name').value='';q('f-body').value='';toast(res);loadFeed();});};
+q('btn-auto-add').onclick=function(){if(!q('a-kw').value.trim())return;post('/api/automations',{channel:curCh,keyword:q('a-kw').value,assignee:q('a-who').value},function(){q('a-kw').value='';toast('Rule added');loadFeed();});};
+q('my-status').onchange=function(){post('/api/presence',{name:q('sender').value,status:q('my-status').value,role:isAiName(q('sender').value)?'agent':'human',note:'live'},loadPresence);};
+q('btn-pinned').onclick=function(){showPinned=!showPinned;q('btn-pinned').classList.toggle('active-pill',showPinned);loadFeed();};
+function verifyWal(){fetch('/api/verify').then(function(r){return r.text();}).then(function(t){q('hdr-topic').textContent=t;toast(t);});}
+q('btn-verify').onclick=verifyWal;q('btn-mob-wal').onclick=function(){q('cmdk').classList.remove('open');verifyWal();};
+
+q('search').oninput=function(){
+  clearTimeout(searchTimer);
+  var val=q('search').value.trim();
+  if(!val){loadFeed();return;}
+  searchTimer=setTimeout(function(){
+    fetch('/api/search?q='+encodeURIComponent(val)).then(function(r){return r.json();}).then(function(d){
+      var f=q('feed');f.replaceChildren();
+      f.appendChild(el('div','sec','Search results ('+(d||[]).length+')'));
+      (d||[]).forEach(function(m){f.appendChild(renderMsgCard(m,false,false,0));});
+    });
+  },180);
+};
+
+function openCmdk(){q('cmdk').classList.add('open');q('cmdk-in').value='';q('cmdk-in').oninput();q('cmdk-in').focus();}
+q('btn-cmdk').onclick=openCmdk;q('btn-side-cmdk').onclick=openCmdk;
+q('btn-cmdk-close').onclick=function(){q('cmdk').classList.remove('open');};
+document.addEventListener('keydown',function(e){
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();openCmdk();}
+  if(e.key==='Escape'){q('cmdk').classList.remove('open');q('slash-pop').classList.remove('open');}
+});
+q('cmdk-in').oninput=function(){
+  var v=q('cmdk-in').value.toLowerCase(),bx=q('cmdk-res');bx.replaceChildren();
+  allChs.filter(function(c){return c.name.toLowerCase().indexOf(v)>=0;}).forEach(function(c){
+    var r=el('div','ch-row',(c.name.indexOf('dm:')===0?'@ ':'# ')+c.name);
+    r.onclick=function(){curCh=c.name;q('cmdk').classList.remove('open');setView('chat');loadChannels();};
+    bx.appendChild(r);
+  });
+};
+Array.prototype.forEach.call(document.querySelectorAll('.cmd-view-btn'),function(b){
+  b.onclick=function(){q('cmdk').classList.remove('open');setView(b.getAttribute('data-v'));};
+});
+
+function connectSse(){
+  if(typeof EventSource==='undefined')return;
+  es=new EventSource('/api/events');
+  es.addEventListener('message',function(){loadFeed();loadChannels();loadPresence();refreshNotifBadge();if(curThread)loadThread();});
+  es.addEventListener('error',function(){q('sse-label').textContent='Reconnecting...';});
+  es.addEventListener('open',function(){q('sse-label').textContent='LIVE SSE';});
+}
+loadChannels();loadPresence();loadFeed();refreshNotifBadge();connectSse();
+</script>
+</body>
+</html>

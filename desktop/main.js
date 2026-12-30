@@ -24,10 +24,13 @@ app.whenReady().then(() => {
     if (m && !win) {
       const uiUrl = ["http", "://", m[1], "/"].join("");
       win = new BrowserWindow({
-        width: 1280,
-        height: 820,
-        title: "KorBoard — Human + AI Agent Hub",
-        backgroundColor: "#090d16",
+        width: 1320,
+        height: 840,
+        minWidth: 900,
+        minHeight: 620,
+        autoHideMenuBar: true,
+        title: "KorBoard — Human + AI Agent Workspace",
+        backgroundColor: "#0b0e14",
         webPreferences: { contextIsolation: true, nodeIntegration: false },
       });
       win.loadURL(uiUrl);

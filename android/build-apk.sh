@@ -22,6 +22,10 @@ if [ ! -f "$PLATFORM" ]; then
   exit 1
 fi
 
+if [ -f "$REPO_DIR/ui/index.html" ]; then
+  cp "$REPO_DIR/ui/index.html" "$ROOT_DIR/assets/index.html"
+fi
+
 rm -rf "$BUILD_DIR/res.zip" "$BUILD_DIR/gen" "$BUILD_DIR/classes" "$BUILD_DIR/dex" "$BUILD_DIR/unaligned.apk" "$BUILD_DIR/aligned.apk"
 mkdir -p "$BUILD_DIR/gen" "$BUILD_DIR/classes" "$BUILD_DIR/dex" "$DIST_DIR"
 

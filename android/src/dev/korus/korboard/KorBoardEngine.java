@@ -372,6 +372,12 @@ public class KorBoardEngine {
             r.bytes = Integer.parseInt(f.get(3));
             r.sha256 = f.get(4);
             files.add(r);
+        } else if (op.equals("STAR") && f.size() >= 2) {
+            Channel ch = channels.get(f.get(0));
+            if (ch != null) ch.starred = f.get(1).equals("1");
+        } else if (op.equals("NOTIF_ACK")) {
+            String tg = f.isEmpty() ? "" : f.get(0);
+            for (Notif n : notifs) if (tg.isEmpty() || n.target.equals(tg)) n.read = true;
         }
     }
 
@@ -495,6 +501,8 @@ public class KorBoardEngine {
 
             if (method.equals("GET") && path.equals("/")) {
                 writeResp(out, "200 OK", "text/html; charset=utf-8", htmlContent.getBytes(StandardCharsets.UTF_8), "");
+            } else if (method.equals("GET") && path.equals("/favicon.ico")) {
+                writeResp(out, "204 No Content", "image/x-icon", new byte[0], "");
             } else if (method.equals("GET") && path.equals("/api/events")) {
                 out.write("HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\nCache-Control: no-cache\r\nConnection: keep-alive\r\n\r\n".getBytes(StandardCharsets.UTF_8));
                 out.flush();
@@ -515,6 +523,9 @@ public class KorBoardEngine {
             } else if (method.equals("POST") && path.equals("/api/channels")) {
                 Map<String, String> f = parseForm(body);
                 String c = ensureChannel(f.getOrDefault("name", "general"), f.getOrDefault("topic", "Channel"), "1".equals(f.get("private")));
+                if (f.containsKey("star")) {
+                    appendOp("STAR", c, "1".equals(f.get("star")) ? "1" : "0");
+                }
                 writeResp(out, "200 OK", "text/plain", ("Channel #" + c).getBytes(StandardCharsets.UTF_8), "");
             } else if (method.equals("GET") && path.equals("/api/messages")) {
                 Map<String, String> qm = parseForm(query);
@@ -615,6 +626,10 @@ public class KorBoardEngine {
                 writeResp(out, "200 OK", "application/octet-stream", fb, "Content-Disposition: attachment; filename=\"" + safe + "\"\r\n");
             } else if (method.equals("GET") && path.equals("/api/notifications")) {
                 writeResp(out, "200 OK", "application/json", jsonNotifs().getBytes(StandardCharsets.UTF_8), "");
+            } else if (method.equals("POST") && path.equals("/api/notifications/ack")) {
+                Map<String, String> f = parseForm(body);
+                appendOp("NOTIF_ACK", f.getOrDefault("target", ""));
+                writeResp(out, "200 OK", "text/plain", "Acknowledged".getBytes(StandardCharsets.UTF_8), "");
             } else if (method.equals("GET") && path.equals("/api/search")) {
                 String q = parseForm(query).getOrDefault("q", "").toLowerCase(Locale.US);
                 StringBuilder sb = new StringBuilder("[");

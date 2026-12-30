@@ -47,8 +47,8 @@ korboard desktop --dir .korboard
 - **macOS (`arm64` / `x86_64`) & Electron Desktop (`.app`, `.dmg`, `.exe`, `AppImage`)**:
   See [`desktop/`](desktop/) (`npm install && npm run build:mac` / `build:win` / `build:linux`) and [`.github/workflows/release.yml`](.github/workflows/release.yml) for automated multi-OS CI release builds.
 
-### Android Mobile App (`korboard.apk` — 37 KB, Offline Loopback Engine)
-- **Specs**: Package `dev.korus.korboard`, `37,485` bytes (~37 KB), minSdk `24` (Android 7.0+), targetSdk `35`, signed and verified with APK Signature Scheme v2/v3.
+### Android Mobile App (`korboard.apk` — 41 KB, Offline Loopback Engine)
+- **Specs**: Package `dev.korus.korboard`, `41,581` bytes (~41 KB), minSdk `24` (Android 7.0+), targetSdk `35`, signed and verified with APK Signature Scheme v2/v3, sharing [`ui/index.html`](ui/index.html) with Desktop/Web/Electron.
 - **On-device architecture**: Runs an embedded zero-dependency Java [`KorBoardEngine`](android/src/dev/korus/korboard/KorBoardEngine.java) HTTP/SSE server bound exclusively to `127.0.0.1` inside Android `WebView` ([`network_security_config.xml`](android/res/xml/network_security_config.xml) blocks general cleartext traffic), persisting every action to an fsynced SHA-256 hash-chained `korboard.wal` inside app-private storage.
 - **Build from source** (or download `korboard-android-apk` from [GitHub Actions](.github/workflows/release.yml)):
   ```bash
