@@ -1,3 +1,7 @@
 target/
 .korboard/
 *.bak
+__pycache__/
+*.pyc
+desktop/node_modules/
+desktop/dist/
